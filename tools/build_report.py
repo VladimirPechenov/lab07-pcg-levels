@@ -1,4 +1,4 @@
-"""Build six-page PDF and matching Markdown from measured CSV results."""
+"""Построение сравнительного графика и отчёта по сохранённым измерениям."""
 
 import os
 from pathlib import Path
@@ -24,12 +24,14 @@ SOURCE = "https://github.com/kolesnikov-vstu-gameai/lab07-pcg-levels"
 
 
 def main():
+    """Строит три панели сравнения и формирует PDF и Markdown из тех же данных."""
     data = pd.read_csv(ROOT / "results/summary.csv")
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.7))
     names = data.gen.tolist()
     axes[0].bar(names, data.playable_pct, color=["#368faf", "#d68b49", "#37a496"])
     axes[0].set_ylabel("Playable, %")
     axes[0].set_ylim(0, 110)
+    # Для числовых показателей отрезок ошибки равен одному стандартному отклонению.
     for j, col in enumerate(["reach_ratio", "gen_ms"], 1):
         axes[j].bar(
             names, data[col + "_mean"], yerr=data[col + "_std"], capsize=4, color=["#368faf", "#d68b49", "#37a496"]
@@ -218,6 +220,7 @@ def main():
     )
     cover = ParagraphStyle("Cover", parent=title, alignment=TA_CENTER, fontSize=22, leading=30)
     small = ParagraphStyle("Small", parent=normal, fontSize=7, leading=9)
+    # Один набор разделов преобразуется в элементы PDF и строки Markdown.
     flow, md = [], []
     for i, (heading, paragraphs) in enumerate(pages):
         if i:

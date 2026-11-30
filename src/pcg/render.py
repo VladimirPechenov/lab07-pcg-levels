@@ -1,10 +1,11 @@
-"""PNG examples with a real BFS shortest path and per-generator contact sheets."""
+"""Сохранение карт в PNG и NPY и построение галерей вариантов."""
 
 import argparse
 from pathlib import Path
 
 import matplotlib
 
+# Режим Agg позволяет сохранять рисунки без графического окна.
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,12 +19,15 @@ OUT = ROOT / "results" / "levels"
 
 
 def draw(ax, name, seed):
+    """Рисует карту name со стартом, финишем и кратчайшим путём, возвращает массив."""
     grid = GENS[name](seed=seed)
     dist, m = reachable(grid, pick_start(grid))
+    # Отдельные цвета показывают стену, доступный пол и пол вне компоненты старта.
     colors = np.where(grid == 1, 0, np.where(dist >= 0, 1, 2))
     ax.imshow(colors, cmap=ListedColormap(["#15283b", "#e5edf0", "#f1b98b"]), vmin=0, vmax=2)
     path = shortest_path(dist, m["finish"])
     if path:
+        # Matplotlib получает координаты как x, y, валидатор возвращает строку и столбец.
         ys, xs = zip(*path, strict=True)
         ax.plot(xs, ys, color="#31a6a0", linewidth=1.2)
         ax.scatter([xs[0]], [ys[0]], c="#15a14a", s=30, zorder=3)
@@ -34,6 +38,7 @@ def draw(ax, name, seed):
 
 
 def main():
+    """Сохраняет по изображению и массиву на seed и строит галерею каждого варианта."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--gen", choices=[*GENS, "all"], default="all")
     ap.add_argument("--seeds", type=int, default=10)
@@ -47,8 +52,10 @@ def main():
             grid = draw(ax, name, seed)
             fig.tight_layout()
             fig.savefig(OUT / f"{name}_{seed}.png", dpi=120)
+            # NPY хранит исходные клетки для проверки, PNG содержит цвет и маршрут.
             np.save(OUT / f"{name}_{seed}.npy", grid, allow_pickle=False)
             plt.close(fig)
+        # Галерея имеет две колонки. При нечётном числе карт последнее поле пустое.
         rows = (a.seeds + 1) // 2
         fig, axes = plt.subplots(rows, 2, figsize=(12, rows * 4.5), squeeze=False)
         for seed, ax in enumerate(axes.flat):

@@ -1,4 +1,4 @@
-"""Record 30 actual generated maps with BFS traversal, plus measured summary."""
+"""Запись тридцати фактических карт с анимацией кратчайшего пути."""
 
 import json
 from pathlib import Path
@@ -20,6 +20,7 @@ def font(size):
 
 
 def frame(name, seed, progress=1):
+    """Рисует одну карту и часть маршрута, заданную долей progress."""
     grid = GENS[name](seed=seed)
     dist, m = reachable(grid, pick_start(grid))
     path = shortest_path(dist, m["finish"])
@@ -35,6 +36,7 @@ def frame(name, seed, progress=1):
                 (ox + x * scale, oy + y * scale, ox + (x + 1) * scale - 1, oy + (y + 1) * scale - 1), fill=color
             )
     if path:
+        # Маршрут задаётся центрами клеток. Progress меняет длину видимого префикса.
         points = [(ox + x * scale + scale // 2, oy + y * scale + scale // 2) for y, x in path]
         count = max(1, int(progress * len(points)))
         if count > 1:
@@ -70,12 +72,14 @@ def frame(name, seed, progress=1):
 
 
 def main():
+    """Записывает MP4, показывает сводку измерений и сохраняет параметры видео."""
     OUT.parent.mkdir(exist_ok=True)
     writer = imageio_ffmpeg.write_frames(
         str(OUT), (1280, 880), fps=10, codec="libx264", pix_fmt_in="rgb24", pix_fmt_out="yuv420p", quality=7
     )
     writer.send(None)
     try:
+        # 30 кадров на карту при 10 кадрах в секунду дают по три секунды на уровень.
         for name in GENS:
             for seed in range(10):
                 for t in range(30):
@@ -102,6 +106,7 @@ def main():
             )
         d.text((60, 720), "Проходимость: доступно ≥ 60% пола, длина пути ≥ 20 шагов.", font=font(27), fill="#15283b")
         d.text((60, 775), "CSV, тесты, исходные карты и отчёт находятся в репозитории.", font=font(27), fill="#15283b")
+        # Итоговая таблица остаётся на экране семь секунд.
         for _ in range(70):
             writer.send(im.tobytes())
     finally:

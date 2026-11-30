@@ -9,6 +9,7 @@ from pcg.validator import components, is_playable, pick_start, reachable, shorte
 @pytest.mark.parametrize("gen", GENS.values())
 @pytest.mark.parametrize("seed", [0, 7, 42, 99])
 def test_determinism_and_local_rng(gen, seed):
+    """Проверяет воспроизводимость, формат карты и закрытую внешнюю рамку."""
     original = gen(seed=seed)
     gen(seed=seed + 1)
     np.random.seed(1337)
@@ -26,6 +27,7 @@ def test_diversity(gen):
 
 @pytest.mark.parametrize("gen", [bsp.generate, repair.generate])
 def test_connected_on_100_seeds(gen):
+    """Проверяет полную связность BSP и исправленного CA на всей серии."""
     for seed in range(100):
         grid = gen(seed=seed)
         assert len(components(grid)) == 1
@@ -33,6 +35,7 @@ def test_connected_on_100_seeds(gen):
 
 
 def test_bfs_hand_computed_map_and_path():
+    """Сверяет BFS с картой, где три клетки доступны, а две изолированы."""
     grid = np.array([[1, 1, 1, 1, 1], [1, 0, 0, 1, 1], [1, 1, 0, 1, 1], [1, 0, 1, 0, 1], [1, 1, 1, 1, 1]])
     dist, m = reachable(grid, (1, 1))
     assert m["floor_cells"] == 5 and m["reached"] == 3
@@ -53,6 +56,7 @@ def test_all_walls(start):
 
 
 def test_ca_exact_one_step_rule():
+    """Сверяет векторный шаг автомата с подсчётом соседей по каждой клетке."""
     width, height, seed = 9, 8, 7
     original = (np.random.default_rng(seed).random((height, width)) < 0.45).astype(np.int8)
     original[0, :] = original[-1, :] = original[:, 0] = original[:, -1] = 1
@@ -65,6 +69,7 @@ def test_ca_exact_one_step_rule():
 
 
 def test_repair_preserves_floor_and_input():
+    """Проверяет, что соединение не меняет исходный массив и сохраняет прежний пол."""
     grid = cellular.generate(seed=7)
     before = grid.copy()
     fixed = repair.connect_components(grid)
