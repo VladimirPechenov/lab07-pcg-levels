@@ -2,7 +2,7 @@
 
 **Студент:** Печенов В. В. · **Группа:** ИВТ-465 · **Стек:** Python + pygame · **Дата:** 17.11.2026.
 
-**[Отчёт PDF — 6 страниц](docs/report.pdf)** · **[Отчёт Markdown](docs/report.md)** ·
+**[Протокол выполнения с пояснениями к коду](docs/protocol/README.md)** · **[Отчёт PDF — 6 страниц](docs/report.pdf)** · **[Отчёт Markdown](docs/report.md)** ·
 **[Видео — 97 секунд](https://drive.google.com/file/d/1cDkdNA8HfKDRuWzLlP-5O3mSa5zfbJH3/view)** ·
 **[Release v1.0](https://github.com/VladimirPechenov/lab07-pcg-levels/releases/tag/v1.0)**
 
